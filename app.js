@@ -14,6 +14,7 @@ const TABS = {
 function toast(t, err) { const e = $('#toast'); e.textContent = t; e.className = 'show' + (err ? ' err' : ''); clearTimeout(toast.t); toast.t = setTimeout(() => e.className = '', 4200); }
 // index.html fayl sifatida ochilsa (server yo'q), backend brauzerning o'zida ishlaydi: "sinov rejimi".
 const FILE_MODE = location.protocol === 'file:';
+const DEMO_MODE = FILE_MODE || location.hostname.endsWith('.github.io');
 let webToken = ''; try { webToken = localStorage.getItem('web:token') || ''; } catch { }
 let demoP = null, demoToken = ''; try { demoToken = localStorage.getItem('demo:token') || ''; } catch { }
 const loadDemo = () => demoP ||= new Promise((res, rej) => {
@@ -22,7 +23,7 @@ const loadDemo = () => demoP ||= new Promise((res, rej) => {
 });
 async function api(p, o = {}) {
   const method = o.method || 'GET', body = o.body ? JSON.stringify(o.body) : undefined; let r;
-  if (FILE_MODE) {
+  if (DEMO_MODE) {
     const h = { 'Content-Type': 'application/json' }; if (demoToken) h['x-session'] = demoToken;
     r = await (await loadDemo())(new Request('https://demo.local/api/' + p, { method, headers: h, body }));
     const t = r.headers.get('x-session-token'); if (p === 'logout') demoToken = ''; else if (t) demoToken = t;
@@ -60,7 +61,7 @@ function loginV() {
   $('#app').innerHTML = `<div class="auth"><aside class="auth-art">${MARK}<b>Muhammad al Xorazmiy maktabi</b><p>Guliston filiali. Baholar, dars jadvali va uy vazifalari bir joyda.</p></aside>
   <section class="auth-form"><form id="lf"><img src="logo.png" alt="Muhammad al Xorazmiy maktabi logotipi"><h1>Portalga kirish</h1><p class="mut" style="margin:0">Muhammad al Xorazmiy nomidagi ixtisoslashtirilgan maktabi, Guliston filiali</p>
   <label for="lg">Login</label><input id="lg" autocomplete="username" autocapitalize="none" spellcheck="false" required><label for="pw">Parol</label><input id="pw" type="password" autocomplete="current-password" required>
-  <button class="btn" id="lgb" type="submit">Kirish</button><p class="mut">Login va parolni maktab ma’muriyati beradi.</p>${FILE_MODE ? '<div class="warn file"><b>Sinov rejimi.</b> Sayt kompyuterdan ochilgan: <b>Admin / Admin</b> bilan kiring. Ma’lumotlar faqat shu brauzerda saqlanadi va boshqa foydalanuvchilarga ko‘rinmaydi. Hamma uchun ishlashi uchun saytni Netlify’ga joylang.</div>' : ''}</form></section></div>`;
+  <button class="btn" id="lgb" type="submit">Kirish</button><p class="mut">Login va parolni maktab ma’muriyati beradi.</p>${DEMO_MODE ? '<div class="warn file"><b>Sinov rejimi.</b> <b>Admin / Admin</b> bilan kiring. Ma’lumotlar faqat shu brauzerda saqlanadi va boshqa foydalanuvchilarga ko‘rinmaydi.</div>' : ''}</form></section></div>`;
   $('#lf').onsubmit = e => { e.preventDefault(); busy($('#lgb'), async () => { me = await api('login', { method: 'POST', body: { login: $('#lg').value, password: $('#pw').value } }); await start(); }); };
   $('#lg').focus();
 }
@@ -76,7 +77,7 @@ async function start() {
 function drawHeader() {
   $('#top').innerHTML = `<div class="hd"><img src="logo.png" alt=""><div><b>Muhammad al Xorazmiy maktabi</b><span class="sub">Guliston filiali</span></div><div class="sp"></div><span class="who">${esc(me.name)}</span>
   <button class="btn ghost sm" onclick="changePw()">Parolni almashtirish</button><button class="btn sm" onclick="logout()">Chiqish</button></div>
-  ${FILE_MODE ? '<div class="warn"><span><b>Sinov rejimi.</b> Ma’lumotlar faqat shu brauzerda saqlanadi. Telegram va boshqa foydalanuvchilar ishlashi uchun saytni Netlify’ga joylang.</span><button class="btn sm" onclick="resetDemo()">Ma’lumotlarni tozalash</button></div>' : ''}${me.defaultPw ? '<div class="warn"><span><b>Standart parol o‘rnatilgan.</b> Sayt hamma uchun ochiq, shuning uchun administrator parolini hoziroq almashtiring.</span><button class="btn sm" onclick="changePw()">Parolni almashtirish</button></div>' : ''}<nav id="nav"></nav>`;
+<nav id="nav"></nav>`;
 }
 async function go(t) {
   tab = t; document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
